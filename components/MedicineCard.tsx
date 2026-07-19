@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { useCart } from "@/context/CartContext";
+import { motion } from "framer-motion";
+import { PackageCheck, PackageX } from "lucide-react";
+import AddToCartButton from "./AddToCartButton";
 
 type Props = {
     id: number;
@@ -19,74 +20,64 @@ export default function MedicineCard({
     image,
     stock = 999,
 }: Props) {
-    const { addToCart } = useCart();
-    const [added, setAdded] = useState(false);
-
     return (
-        <div className="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl active:scale-[0.97]">
-
-            {/* Rasm */}
-            <div className="relative h-48 w-full bg-gray-50">
+        <motion.div
+            whileHover={{ y: -6 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass card group overflow-hidden rounded-3xl"
+        >
+            <div className="relative h-52 overflow-hidden bg-gradient-to-br from-emerald-50 to-cyan-50">
                 <Image
                     src={image}
                     alt={name}
                     fill
-                    className="object-contain p-3 transition-transform duration-300 group-hover:scale-105"
+                    sizes="(max-width: 768px) 50vw, 25vw"
+                    className="object-contain p-5 transition duration-500 group-hover:scale-110"
                 />
 
-                {stock > 0 ? (
-                    <span className="absolute left-3 top-3 rounded-full bg-green-600 px-2.5 py-1 text-[11px] font-semibold text-white">
-                        🟢 Mavjud
-                    </span>
-                ) : (
-                    <span className="absolute left-3 top-3 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white">
-                        🔴 Tugagan
-                    </span>
-                )}
+                <div className="absolute left-3 top-3">
+                    {stock > 0 ? (
+                        <div className="flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-1 text-xs font-semibold text-white shadow">
+                            <PackageCheck size={14} />
+                            <span>Mavjud</span>
+                        </div>
+                    ) : (
+                        <div className="flex items-center gap-1 rounded-full bg-red-500 px-3 py-1 text-xs font-semibold text-white shadow">
+                            <PackageX size={14} />
+                            <span>Tugagan</span>
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {/* Ma'lumot */}
-            <div className="p-4">
-                <h3 className="line-clamp-2 text-base font-bold text-gray-800">
+            <div className="p-5">
+                <h3 className="line-clamp-2 min-h-[48px] text-[17px] font-bold text-slate-800">
                     {name}
                 </h3>
 
-                <p className="mt-2 text-sm text-gray-500">
-                    💊 Sifatli dori vositasi
+                <p className="mt-2 text-sm text-slate-500">
+                    Bonem Pharm tavsiya etadi
                 </p>
 
-                <div className="mt-4">
-                    <p className="text-2xl font-black tracking-tight text-green-600">
+                <div className="mt-5">
+                    <p className="text-2xl font-black text-emerald-600">
                         {Number(price).toLocaleString("uz-UZ")}
                     </p>
 
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-slate-500">
                         so'm
                     </span>
                 </div>
 
-                <button
-                    onClick={() => {
-                        addToCart({
-                            id,
-                            name,
-                            price,
-                            image,
-                            quantity: 1,
-                        });
-
-                        setAdded(true);
-
-                        setTimeout(() => {
-                            setAdded(false);
-                        }, 1000);
+                <AddToCartButton
+                    medicine={{
+                        id,
+                        name,
+                        price,
+                        image,
                     }}
-                    disabled={stock <= 0}
-                    className="mt-5 flex w-full items-center justify-center rounded-xl bg-green-600 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-green-700 active:scale-95 disabled:bg-gray-400"
-                >
-                    {added ? "✅ Qo'shildi" : "🛒 Qo'shish"}
-                </button>
+                />
             </div>
-        </div>
+        </motion.div>
     );
 }

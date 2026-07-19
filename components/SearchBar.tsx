@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-
+import { Search, X, ArrowRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 type Medicine = {
     id: number;
     name: string;
@@ -54,13 +55,18 @@ export default function SearchBar() {
     return (
         <div className="relative mt-5">
 
-            <div className="flex gap-3">
+            <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex items-center gap-2"
+            >
 
-                <div className="relative flex-1">
+                <div className="glass relative flex-1 overflow-hidden rounded-2xl">
 
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg">
-                        🔍
-                    </span>
+                    <Search
+                        size={20}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500"
+                    />
 
                     <input
                         type="text"
@@ -69,8 +75,17 @@ export default function SearchBar() {
                         onKeyDown={(e) => {
                             if (e.key === "Enter") handleSearch();
                         }}
-                        placeholder="Dori nomini kiriting..."
-                        className="w-full rounded-2xl bg-white py-4 pl-12 pr-12 text-black shadow-md outline-none ring-2 ring-transparent transition focus:ring-green-500"
+                        placeholder="Dorini qidiring..."
+                        className="
+w-full
+bg-transparent
+py-3.5
+pl-11
+pr-10
+text-[15px]
+placeholder:text-slate-400
+outline-none
+"
                     />
 
                     {search && (
@@ -79,9 +94,9 @@ export default function SearchBar() {
                                 setSearch("");
                                 setResults([]);
                             }}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 text-lg text-gray-400 hover:text-black"
+                            className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-red-500"
                         >
-                            ✕
+                            <X size={18} />
                         </button>
                     )}
 
@@ -89,61 +104,114 @@ export default function SearchBar() {
 
                 <button
                     onClick={handleSearch}
-                    className="rounded-2xl bg-white px-5 font-semibold text-green-600 shadow-md transition-all active:scale-95"
+                    className="
+        gradient
+        flex
+        h-12
+        w-12
+        items-center
+        justify-center
+        rounded-2xl
+        shadow-lg
+        transition
+        hover:scale-105
+        active:scale-95
+    "
                 >
-                    Topish
+                    <Search size={20} />
                 </button>
 
-            </div>
+            </motion.div>
 
-            {loading && (
-                <div className="absolute left-0 right-0 z-50 mt-3 rounded-2xl bg-white p-4 shadow-xl">
-                    <div className="animate-pulse text-center text-sm text-gray-500">
-                        🔍 Qidirilmoqda...
-                    </div>
-                </div>
-            )}
+            <AnimatePresence>
 
-            {!loading && results.length > 0 && (
-                <div className="absolute left-0 right-0 z-50 mt-3 overflow-hidden rounded-3xl bg-white shadow-2xl">
+                {loading && (
 
-                    {results.map((medicine) => (
-                        <button
-                            key={medicine.id}
-                            onClick={() => {
-                                router.push(`/medicine/${medicine.id}`);
-                                setResults([]);
-                                setSearch("");
-                            }}
-                            className="flex w-full items-center gap-3 border-b border-gray-100 p-3 text-left transition hover:bg-gray-50"
-                        >
-                            <div className="relative h-14 w-14 rounded-xl bg-gray-50">
-                                <Image
-                                    src={medicine.image}
-                                    alt={medicine.name}
-                                    fill
-                                    className="rounded-xl object-contain p-2"
+                    <motion.div
+                        initial={{ opacity: 0, y: -8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="
+glass
+absolute
+left-0
+right-0
+z-50
+mt-2
+overflow-hidden
+rounded-2xl
+shadow-2xl
+"
+                    >
+                        <div className="animate-pulse text-center text-sm">
+                            Dorilar qidirilmoqda...
+                        </div>
+                    </motion.div>
+
+                )}
+
+            </AnimatePresence>
+
+            <AnimatePresence>
+
+                {!loading && results.length > 0 && (
+
+                    <motion.div
+                        initial={{ opacity: 0, y: -8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="glass absolute left-0 right-0 z-50 mt-3 overflow-hidden rounded-3xl"
+                    >
+
+                        {results.map((medicine) => (
+
+                            <button
+                                key={medicine.id}
+                                onClick={() => {
+                                    router.push(`/medicine/${medicine.id}`);
+                                    setResults([]);
+                                    setSearch("");
+                                }}
+                                className="flex w-full items-center gap-4 border-b border-white/40 p-4 transition hover:bg-white/40"
+                            >
+
+                                <div className="relative h-16 w-16 overflow-hidden rounded-2xl bg-white">
+
+                                    <Image
+                                        src={medicine.image}
+                                        alt={medicine.name}
+                                        fill
+                                        className="object-contain p-2"
+                                    />
+
+                                </div>
+
+                                <div className="flex-1 text-left">
+
+                                    <p className="font-semibold text-slate-800">
+                                        {medicine.name}
+                                    </p>
+
+                                    <p className="mt-1 text-sm font-bold text-emerald-600">
+                                        {Number(medicine.price).toLocaleString("uz-UZ")} so'm
+                                    </p>
+
+                                </div>
+
+                                <ArrowRight
+                                    size={18}
+                                    className="text-slate-400"
                                 />
-                            </div>
 
-                            <div className="flex-1">
-                                <p className="line-clamp-1 font-semibold">
-                                    {medicine.name}
-                                </p>
+                            </button>
 
-                                <p className="mt-1 text-sm font-bold text-green-600">
-                                    {Number(medicine.price).toLocaleString("uz-UZ")} so'm
-                                </p>
-                            </div>
+                        ))}
 
-                            <span className="text-xl text-gray-400">
-                                →
-                            </span>
-                        </button>
-                    ))}
+                    </motion.div>
 
-                </div>
-            )}
+                )}
+
+            </AnimatePresence>
 
         </div>
     );
